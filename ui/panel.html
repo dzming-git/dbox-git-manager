@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Git 仓库管理器</title>
+<style>
+  :root { --bg:#15151f; --surface:#1e1e2e; --surface2:#2a2a3c; --text:#e8e8f0;
+    --muted:#9a9ab0; --accent:#5b5bd6; --ok:#46a758; --warn:#e8b341; --danger:#e5484d; --radius:12px; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--text); font-size:14px; }
+  .wrap { max-width:1000px; margin:0 auto; padding:18px; }
+  h1 { font-size:18px; margin:0 0 4px; display:flex; align-items:center; gap:8px; }
+  .badge { background:var(--accent); color:#fff; width:26px; height:26px; border-radius:6px;
+    display:inline-flex; align-items:center; justify-content:center; font-size:16px; }
+  .sub { color:var(--muted); font-size:12px; margin-bottom:14px; }
+  .card { background:var(--surface); border-radius:var(--radius); padding:14px; margin-bottom:12px; }
+  .repo-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .repo-name { font-weight:600; font-size:15px; }
+  .repo-path { color:var(--muted); font-size:12px; word-break:break-all; }
+  .pill { padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600; }
+  .pill.ok { background:rgba(70,167,88,.18); color:var(--ok); }
+  .pill.warn { background:rgba(232,179,65,.18); color:var(--warn); }
+  .pill.off { background:rgba(154,154,176,.18); color:var(--muted); }
+  .pill.danger { background:rgba(229,72,77,.18); color:var(--danger); }
+  .stats { display:flex; gap:14px; margin-top:10px; flex-wrap:wrap; font-size:13px; }
+  .stats span b { color:var(--text); }
+  .stats .muted { color:var(--muted); }
+  .commit { color:var(--muted); font-size:12px; margin-top:6px; }
+  .nonrepo { color:var(--muted); font-size:13px; }
+  .actions { display:flex; gap:10px; margin-bottom:14px; }
+  button { background:var(--accent); color:#fff; border:none; padding:9px 16px; border-radius:8px;
+    font-size:13px; cursor:pointer; font-weight:600; }
+  button:hover { filter:brightness(1.08); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><span class="badge">🌿</span> Git 仓库管理器</h1>
+  <div class="sub">集中查看 dbox 本体与所有扩展插件的 git 状态（与后台解耦）</div>
+  <div class="actions"><button id="refresh">刷新</button></div>
+  <div id="list"></div>
+</div>
+
+<script>
+const PREFIX = '/api/ext/git-manager';
+function authHeaders() {
+  const t = (window.parent && window.parent.__dbox_token) || localStorage.getItem('dbox_token');
+  return { 'Authorization': 'Bearer ' + (t || '') };
+}
+function pill(text, cls) { return '<span class="pill '+cls+'">'+text+'</span>'; }
+async function load() {
+  try {
+    const r = await fetch(PREFIX + '/repos', { headers: authHeaders() }).then(x=>x.json());
+    const el = document.getElementById('list'); el.innerHTML='";
+    if (!r.success) { el.innerHTML='<div class="nonrepo">读取失败</div>'; return; }
+    el.innerHTML = r.repos.map(rep => {
+      if (!rep.is_repo) {
+        return '<div class="card"><div class="repo-head"><span class="repo-name">'+rep.name+
+          '</span>'+pill('非 git 仓库','off')+'</div><div class="repo-path">'+rep.path+'</div></div>';
+      }
+      let statusCls = 'ok', statusTxt = '已同步';
+      if (rep.error) statusCls='danger', statusTxt='错误';
+      else if (rep.dirty || rep.ahead || rep.behind) statusCls='warn', statusTxt='有变更';
+      const sync = (rep.ahead?('↑'+rep.ahead):'') + (rep.behind?(' ↓'+rep.behind):'');
+      return '<div class="card">'+
+        '<div class="repo-head"><span class="repo-name">'+rep.name+'</span>'+
+          pill(rep.branch||'-','ok')+
+          (sync?pill(sync,'warn'):'')+
+          pill(statusTxt, statusCls)+
+        '</div>'+
+        '<div class="repo-path">'+rep.path+'</div>'+
+        '<div class="stats">'+
+          '<span class="muted">修改 <b>'+rep.modified+'</b></span>'+
+          '<span class="muted">未跟踪 <b>'+rep.untracked+'</b></span>'+
+          '<span class="muted">已暂存 <b>'+rep.staged+'</b></span>'+
+          (rep.tracking?'<span class="muted">上游 <b>'+rep.tracking+'</b></span>':'')+
+        '</div>'+
+        (rep.last_commit?'<div class="commit">最近提交 '+rep.last_commit+' · '+rep.last_author+' · '+rep.last_date+'</div>':'')+
+        (rep.error?'<div class="commit" style="color:var(--danger)">'+rep.error+'</div>':'')+
+      '</div>';
+    }).join('');
+  } catch(e) { document.getElementById('list').innerHTML='<div class="nonrepo">请求失败：'+e.message+'</div>'; }
+}
+document.getElementById('refresh').onclick = load;
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "id": "git-manager",
+  "name": "Git 仓库管理器",
+  "version": "1.0.0",
+  "description": "独立 Git 仓库管理器：集中查看 dbox 本体与所有扩展插件的 git 状态（分支、ahead/behind、未跟踪/修改文件、最近提交）。从主服务后台管理中剥离为扩展。",
+  "author": "dbox",
+  "entry": "backend/server.py",
+  "ui": {
+    "httpPull": true,
+    "index": "ui/panel.html",
+    "base": "/extensions/git-manager/",
+    "icon": "🌿",
+    "title": "Git 仓库管理器"
+  },
+  "backend": {
+    "module": "backend.server",
+    "factory": "create_blueprint",
+    "url_prefix": "/api/ext/git-manager"
+  }
+}
