@@ -6,11 +6,10 @@
   "author": "dbox",
   "entry": "backend/server.py",
   "ui": {
-    "httpPull": true,
-    "index": "ui/panel.html",
-    "base": "/extensions/git-manager/",
+    "mount": "floating",
+    "title": "Git 仓库管理器",
     "icon": "🌿",
-    "title": "Git 仓库管理器"
+    "entry": "panel.html"
   },
   "backend": {
     "module": "backend.server",

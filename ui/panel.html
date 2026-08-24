@@ -53,7 +53,7 @@ function pill(text, cls) { return '<span class="pill '+cls+'">'+text+'</span>'; 
 async function load() {
   try {
     const r = await fetch(PREFIX + '/repos', { headers: authHeaders() }).then(x=>x.json());
-    const el = document.getElementById('list'); el.innerHTML='";
+    const el = document.getElementById('list'); el.innerHTML='';
     if (!r.success) { el.innerHTML='<div class="nonrepo">读取失败</div>'; return; }
     el.innerHTML = r.repos.map(rep => {
       if (!rep.is_repo) {
