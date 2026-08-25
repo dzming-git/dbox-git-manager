@@ -46,7 +46,11 @@
 <script>
 const PREFIX = '/api/ext/git-manager';
 function authHeaders() {
-  const t = (window.parent && window.parent.__dbox_token) || localStorage.getItem('dbox_token');
+  // 主应用把登录 token 存为 localStorage['token']（与 EH 面板/全局一致），
+  // 旧版误用 'dbox_token' 导致取不到 -> 401 -> 面板显示"读取失败"。优先取 'token'，兼容旧 key。
+  const t = (window.parent && window.parent.__dbox_token)
+    || localStorage.getItem('token')
+    || localStorage.getItem('dbox_token');
   return { 'Authorization': 'Bearer ' + (t || '') };
 }
 function pill(text, cls) { return '<span class="pill '+cls+'">'+text+'</span>'; }
