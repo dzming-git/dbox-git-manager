@@ -13,7 +13,6 @@
   },
   "backend": {
     "module": "backend.server",
-    "factory": "create_blueprint",
-    "url_prefix": "/api/ext/git-manager"
+    "factory": "create_blueprint"
   }
 }
