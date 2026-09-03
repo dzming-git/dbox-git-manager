@@ -44,7 +44,9 @@
 </div>
 
 <script>
-const PREFIX = '/api/ext/git-manager';
+// 平台注入真实 API 前缀：框架 serve 面板时把 __EXT_API_PREFIX__ 替换为 /api/ext/<key>/。
+// 去掉末尾斜杠以兼容下方 PREFIX + '/xxx' 拼接；前缀不再硬编码，平台改规则只改一处。
+const PREFIX = '__EXT_API_PREFIX__'.replace(/\/$/, '');
 function authHeaders() {
   // 主应用把登录 token 存为 localStorage['token']（与 EH 面板/全局一致），
   // 旧版误用 'dbox_token' 导致取不到 -> 401 -> 面板显示"读取失败"。优先取 'token'，兼容旧 key。
