@@ -9,7 +9,8 @@
     "mount": "floating",
     "title": "Git 仓库管理器",
     "icon": "🌿",
-    "entry": "panel.html"
+    "entry": "panel.html",
+    "dashboard": true
   },
   "backend": {
     "module": "backend.server",
